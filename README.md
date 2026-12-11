@@ -234,6 +234,16 @@ docker compose down
 
 ---
 
+## Desarrollo con Docker
+
+```bash
+# Flask (http://localhost:5000)
+docker compose up -d flask-webapp
+
+# Los servicios de visión requieren cámara o pantalla X11; lee las notas del compose.
+docker compose up flask-webapp
+```
+
 ## Contribución
 
 Las contribuciones son bienvenidas. Para cambios grandes, por favor abre un issue primero.
