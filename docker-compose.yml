@@ -1,10 +1,13 @@
+name: python
+
 services:
   flask-webapp:
     build:
       context: .
       dockerfile: packages/flask-webapp/Dockerfile
+    container_name: python-flask-webapp
     ports:
-      - "127.0.0.1:5000:5000"
+      - "5000:5000"
     volumes:
       - ./logIn:/app/logIn
     environment:
@@ -12,6 +15,12 @@ services:
       - FLASK_HOST=0.0.0.0
       - FLASK_DEBUG=0
       - FLASK_ENV=production
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import socket; s=socket.create_connection(('127.0.0.1',5000),3); s.close()\""]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
     # devices:
     #   - /dev/video0:/dev/video0
     networks:
@@ -21,11 +30,12 @@ services:
     build:
       context: .
       dockerfile: packages/vision-estatica/Dockerfile
+    container_name: python-vision-estatica
     volumes:
       - ./Imagenes:/app/Imagenes
       - ./Haarcascade:/app/Haarcascade
     environment:
-      - DISPLAY=${DISPLAY}
+      - DISPLAY=${DISPLAY:-}
     networks:
       - app-network
 
@@ -33,11 +43,12 @@ services:
     build:
       context: .
       dockerfile: packages/vision-camara/Dockerfile
+    container_name: python-vision-camara
     volumes:
       - ./Haarcascade:/app/Haarcascade
       - /tmp/.X11-unix:/tmp/.X11-unix
     environment:
-      - DISPLAY=${DISPLAY}
+      - DISPLAY=${DISPLAY:-}
     # devices:
     #   - /dev/video0:/dev/video0
     networks:
@@ -47,6 +58,7 @@ services:
     build:
       context: .
       dockerfile: packages/entrenamiento/Dockerfile
+    container_name: python-entrenamiento
     volumes:
       - ./ASRG_HAAR:/app/ASRG_HAAR
     networks:
